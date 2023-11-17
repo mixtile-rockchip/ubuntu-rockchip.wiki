@@ -18,7 +18,7 @@ cd ubuntu-rockchip
 
 Switch to the branch of mixtile-core3588e
 ```
-git checkout 
+git checkout mixtile-core3588e
 sudo ./build.sh --board=mixtile-core3588e
 ```
 
