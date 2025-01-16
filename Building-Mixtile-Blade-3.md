@@ -1,4 +1,12 @@
-To to set up the build environment, please use a Ubuntu 22.04 machine, then install the below packages:
+## Build Mixtile Blade3 Ubuntu System Images
+
+### System Requirements:
+
+Debian 12(Bookworm) / Ubuntu 22.04 (Jammy) or above
+
+### Steps
+
+1. Install dependencies
 
 ```
 sudo apt-get install -y build-essential gcc-aarch64-linux-gnu bison \
@@ -9,31 +17,103 @@ python-is-python3 fdisk bc debhelper python3-pyelftools python3-setuptools \
 python3-distutils python3-pkg-resources swig libfdt-dev libpython3-dev
 ```
 
-To checkout the source and build:
+2. To checkout the source and build:
 
 ```
 git clone https://github.com/mixtile-rockchip/ubuntu-rockchip.git
 cd ubuntu-rockchip
 ```
 
-Switch to the branch of mixtile-blade3
+3. All Build
+
 ```
-git checkout mixtile-blade3
+sudo ./build.sh -b mixtile-blade3 -s noble -f desktop
 ```
 
-All Build
-```
-sudo ./build.sh --board=mixtile-blade3
-```
-
-If you only want to compile kernel and uboot, you can use the following command
+4. If you only want to compile kernel and uboot, you can use the following command
 
 Only build kernel
+
 ```
-sudo ./build.sh --board=mixtile-blade3 -k
+sudo ./build.sh -b mixtile-blade3 -s noble -f desktop -ko
 ```
 
 Only build uboot
+
 ```
-sudo ./build.sh --board=mixtile-blade3 -u
+sudo ./build.sh -b mixtile-blade3 -s noble -f desktop -uo
 ```
+
+Other build options
+
+```
+Usage: ./build.sh --board=[mixtile-blade3] --suite=[jammy|noble] --flavor=[server|desktop]
+
+Required arguments:
+  -b, --board=BOARD      target board
+  -s, --suite=SUITE      ubuntu suite
+  -f, --flavor=FLAVOR    ubuntu flavor
+
+Optional arguments:
+  -h,  --help            show this help message and exit
+  -c,  --clean           clean the build directory
+  -ko, --kernel-only     only compile the kernel
+  -uo, --uboot-only      only compile uboot
+  -ro, --rootfs-only     only build rootfs
+  -l,  --launchpad       use kernel and uboot from launchpad repo
+  -v,  --verbose         increase the verbosity of the bash script
+```
+
+5.The generated image file is in the images folder, including xz compressed packages of the desktop version.
+
+```shell
+images/
+├── ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3-rockchip-format.img.xz
+├── ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3-rockchip-format.img.xz.sha256
+├── ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3.img.xz
+└── ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3.img.xz.sha256
+```
+
+ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3.img.xz: the compressed disk image file (`img.xz`) for Ubuntu 24.04 preinstalled desktop for the Mixtile Blade3 board.
+
+ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3-rockchip-format.img.xz: the compressed disk image file (`img.xz`) for Ubuntu 24.04 preinstalled desktop specifically tailored for the Mixtile Blade3 board with Rockchip format.
+
+## Installation
+
+On Ubuntu
+
+1. Connect Blade 3 Type-C port (near the HDMI port) to your computer with the USB-C cable.
+
+2. Enable Blade 3 to enter MaskROM mode
+Turn the position 4 of the SPST four-position dip switch to ON. Then Blade 3 enters MaskROM mode for firmware development.
+
+3. Download the [upgrade tool](https://downloads.mixtile.com/edge2/Linux_Upgrade_Tool.zip) and grant permission to it. Go to the folder Linux_Upgrade_Tool_v1.65 after unzipping the package. Grant permission to the tool by running the sudo chmod u+x upgrade_tool command.
+
+4. Under the folder Linux_Upgrade_Tool_v1.65, you can check whether Blade 3 enters MaskROM mode by running the sudo ./upgrade_tool command. The following is an example:
+ ```shell
+sudo ./upgrade_tool
+Program Data in /media/psf/Home/Downloads/Linux_Upgrade_Tool_v1.65
+List of rockusb connected
+DevNo=1	Vid=0x2207,Pid=0x350b,LocationID=29	Mode=Maskrom
+Found 1 rockusb,Select input DevNo,Rescan press <R>,Quit press <Q>:q
+ ```
+
+* Flash Firmware Using Raw Image (Using Raw Image for programming will cause the SN number and MAC in the eMMC to be lost. If you need to keep the SN number and MAC address, please do not use Raw Image format for programming)
+```shell
+wget https://downloads.mixtile.com/core3588e/image/rk3588_spl_loader_v1.07.111.bin
+sudo ./upgrade_tool db rk3588_spl_loader_v1.07.111.bin
+sudo ./upgrade_tool wl 0 ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3.img
+```
+
+
+* Flash Firmware Using Rockchip Format Image
+```shell
+sudo ./upgrade_tool uf ubuntu-24.04-preinstalled-desktop-arm64-mixtile-blade3-rockchip-format.img
+```
+
+
+
+## Boot the System
+
+Mixtile Blade 3 uses USB-C Power Delivery (PD) as its primary power source. However, you may encounter power adapter compatibility issues. Please refer to the [compatibility list](https://www.mixtile.com/docs/compatibility-of-power-supply/) and select an appropriate power adapter to start normally.
+
